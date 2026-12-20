@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mocka Arcade — HTML5 Game Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #050811;
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    .glass-nav {
+      background: rgba(8, 12, 24, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(99, 102, 241, 0.22);
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+    .game-card {
+      background: linear-gradient(180deg, rgba(19, 28, 50, 0.88) 0%, rgba(11, 16, 31, 0.96) 100%);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(129, 140, 248, 0.6);
+      box-shadow: 0 14px 30px rgba(79, 70, 229, 0.22);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+      transition: all 0.15s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(124, 58, 237, 0.55);
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.32);
+      transition: all 0.15s ease;
+    }
+    .btn-emerald:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(16, 185, 129, 0.5);
+    }
+    .creator-glow {
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+    }
+    .drop-zone-active {
+      border-color: #818cf8 !important;
+      background: rgba(79, 70, 229, 0.16) !important;
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shakeX 0.36s ease-in-out;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050811;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-[#050811] text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-30 glass-nav">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="resetFilters()">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/30 text-white font-black text-lg shrink-0">
+          🕹️
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-1.5">
+            <span class="font-black tracking-tight text-base sm:text-xl text-white">MOCKA<span class="text-indigo-400">ARCADE</span></span>
+            <!-- Subtle Glowing CREATOR Badge (Hidden by default) -->
+            <span id="navCreatorBadge" class="hidden text-[9px] sm:text-[10px] font-mono-tech font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 creator-glow">CREATOR</span>
+          </div>
+          <p class="text-[10px] text-slate-400 hidden md:block">Instant Single-File HTML5 Arcade</p>
+        </div>
+      </div>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Creator-Only Controls (Completely hidden in Player Mode) -->
+        <div id="creatorNavControls" class="hidden flex items-center gap-1.5 sm:gap-2">
+          <button onclick="openUploadModal()" class="btn-emerald px-2.5 sm:px-3.5 py-2 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center gap-1">
+            <span>＋</span>
+            <span class="hidden sm:inline">Upload Game</span>
+            <span class="sm:hidden">Upload</span>
+          </button>
+          <button onclick="openCreatorSettingsModal()" title="Creator Settings &amp; Backup" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm transition">
+            ⚙️
+          </button>
+          <button onclick="lockCreatorMode()" title="Lock Creator Mode" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 font-bold text-xs transition flex items-center gap-1">
+            <span>🔒</span>
+            <span class="hidden md:inline">Lock</span>
+          </button>
+        </div>
+
+        <!-- User Profile Pill -->
+        <button onclick="openProfileModal()" id="userProfileBtn" class="flex items-center gap-2 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 rounded-2xl px-2.5 sm:px-3 py-1.5 transition">
+          <div id="navAvatar" class="w-7 h-7 rounded-xl bg-indigo-500 flex items-center justify-center font-extrabold text-xs text-white shrink-0">P</div>
+          <div class="text-left">
+            <div class="flex items-center gap-1.5">
+              <span id="navUsername" class="text-xs sm:text-sm font-bold text-white max-w-[82px] sm:max-w-[125px] truncate">PlayerOne</span>
+            </div>
+            <div class="text-[10px] font-mono-tech text-indigo-300" id="navUserXp">LVL 1 • 0 XP</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] flex flex-col items-center gap-2 pointer-events-none w-[92%] max-w-md"></div>
+
+  <!-- ==================== MAIN ARCADE LOBBY ==================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 pb-20 space-y-6">
+
+    <!-- FEATURED HERO SPOTLIGHT BANNER -->
+    <section id="featuredHero" class="relative overflow-hidden rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-indigo-950/90 via-slate-900 to-purple-950/80 p-5 sm:p-8 shadow-2xl">
+      <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-12 -bottom-12 w-64 h-64 rounded-full bg-purple-500/15 blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-3 max-w-2xl">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-mono-tech font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">★ FEATURED GAME</span>
+            <span id="heroGenre" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Arcade</span>
+            <span id="heroSize" class="text-[11px] font-mono-tech text-slate-400">Instant HTML5</span>
+          </div>
+          <h1 id="heroTitle" class="text-2xl sm:text-4xl font-black tracking-tight text-white">Neon Orbit Dodge</h1>
+          <p id="heroDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Orbit a neon core and tap or press Space to flip your orbital radius, dodging incoming laser pulses while collecting glowing energy orbs.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button id="heroPlayBtn" class="btn-primary px-6 py-3 rounded-2xl text-white font-extrabold text-sm sm:text-base flex items-center gap-2">
+              <span>▶</span>
+              <span>PLAY NOW</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Visual Badge -->
+        <div class="flex items-center justify-center shrink-0">
+          <div id="heroArtBox" class="w-full md:w-56 h-36 sm:h-44 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-600 flex flex-col items-center justify-center shadow-2xl border border-white/20 p-4 text-center overflow-hidden relative">
+            <img id="heroThumbImg" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover" onerror="this.classList.add('hidden')" />
+            <span id="heroEmoji" class="relative z-10 text-5xl sm:text-6xl mb-2 drop-shadow-lg">🛸</span>
+            <span id="heroStatsBadge" class="relative z-10 font-mono-tech text-xs font-bold text-white/95 bg-black/45 backdrop-blur-sm px-2.5 py-1 rounded-full">★ 4.9 • Instant Launch</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEARCH, CATEGORY FILTERS & SORT BAR -->
+    <section class="glass-panel rounded-2xl p-3 sm:p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+          <input
+            type="text"
+            id="searchInput"
+            oninput="renderGameGrid()"
+            placeholder="Search games by title, genre, or description..."
+            class="w-full bg-slate-900/90 border border-slate-700/80 focus:border-indigo-400 rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm text-white placeholder-slate-400 outline-none transition"
+          />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <select id="sortSelect" onchange="renderGameGrid()" class="w-full sm:w-auto bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-slate-200 font-semibold outline-none">
+            <option value="featured">Sort: Featured &amp; Newest</option>
+            <option value="plays">Sort: Most Played</option>
+            <option value="rating">Sort: Top Rated</option>
+            <option value="alpha">Sort: A → Z</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+    </section>
+
+    <!-- RECENTLY PLAYED STRIP -->
+    <section id="recentSection" class="hidden space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm sm:text-base font-extrabold text-slate-200 flex items-center gap-2">
+          <span>⏱️</span>
+          <span>Jump Back In</span>
+        </h2>
+      </div>
+      <div id="recentGamesRow" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- ALL ARCADE GAMES GRID -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+          <span>🎮</span>
+          <span id="gridHeading">Arcade Library</span>
+          <span id="gameCountBadge" class="font-mono-tech text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+        </h2>
+        <span class="text-[11px] text-slate-400 hidden sm:inline">Zero downloads • Plays instantly in your browser</span>
+      </div>
+
+      <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+      <!-- Empty Search State -->
+      <div id="emptyState" class="hidden glass-panel rounded-3xl p-10 text-center space-y-3">
+        <div class="text-4xl">👾</div>
+        <h3 class="text-lg font-extrabold text-white">No games matched your filter</h3>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">Try clearing your search or switching back to All categories.</p>
+        <button onclick="resetFilters()" class="btn-primary px-5 py-2.5 rounded-xl text-white font-bold text-xs">Reset Filters</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FULLSCREEN SANDBOXED IFRAME GAME PLAYER ==================== -->
+  <div id="playerOverlay" class="hidden fixed inset-0 z-50 bg-black flex flex-col">
+    <div id="playerTopBar" class="bg-slate-950/95 border-b border-indigo-500/30 px-3 sm:px-5 py-2 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="exitGamePlayer()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-bold text-xs flex items-center gap-1 shrink-0 transition">
+          <span>←</span>
+          <span>Lobby</span>
+        </button>
+        <div class="truncate">
+          <h3 id="playerGameTitle" class="text-xs sm:text-sm font-extrabold text-white truncate">Game Title</h3>
+          <p id="playerGameMeta" class="text-[10px] text-slate-400 hidden sm:block">Sandboxed HTML5 Runtime</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="playerFavBtn" onclick="toggleFavoriteCurrentGame()" title="Favorite Game" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm transition">
+          🤍
+        </button>
+        <button onclick="openRateModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold text-xs flex items-center gap-1 transition">
+          <span>★</span>
+          <span id="playerCurrentRating">5.0</span>
+        </button>
+        <button onclick="restartCurrentGame()" title="Restart Game" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-sky-300 font-bold text-xs transition">
+          ↻ <span class="hidden sm:inline">Restart</span>
+        </button>
+        <button onclick="toggleBrowserFullscreen()" title="Fullscreen" class="px-2.5 py-1.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/40 text-indigo-200 font-bold text-xs transition">
+          ⛶ <span class="hidden sm:inline">Fullscreen</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="relative flex-1 w-full h-full bg-black overflow-hidden">
+      <iframe
+        id="gameIframe"
+        title="Mocka Arcade Game Player"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock"
+        class="w-full h-full border-0 block bg-black"
+      ></iframe>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. PLAYER PROFILE MODAL (INCLUDES DISCREET CREATOR ACCESS LINK) -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-5 sm:p-6 border-indigo-400/40 space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-white">🕹️ Player Profile</h2>
+          <p class="text-xs text-slate-400">Customize your gamer tag and track your arcade rank.</p>
+        </div>
+        <button onclick="closeModal('profileModal')" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Current Profile Card -->
+      <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-800 flex items-center gap-3.5">
+        <div id="modalAvatar" class="w-12 h-12 rounded-2xl bg-indigo-500 flex items-center justify-center font-black text-xl text-white shrink-0">P</div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <span id="modalUsername" class="font-extrabold text-white text-base truncate">PlayerOne</span>
+            <span id="modalLevelBadge" class="text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">LVL 1</span>
+          </div>
+          <p id="modalUserStats" class="text-xs text-slate-400 font-mono-tech mt-0.5">0 XP • 0 Favorites</p>
+        </div>
+      </div>
+
+      <!-- Customize Profile Form -->
+      <form onsubmit="handleSaveProfile(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Gamer Tag</label>
+          <input
+            type="text"
+            id="profileUsernameInput"
+            required
+            maxlength="24"
+            placeholder="Enter your Gamer Tag"
+            class="w-full bg-slate-900 border border-slate-700 focus:border-indigo-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none"
+          />
+        </div>
+        <div class="flex items-center justify-between bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2">
+          <span class="text-xs font-semibold text-slate-300">Avatar Accent Color</span>
+          <input type="color" id="profileColorInput" value="#6366f1" class="w-9 h-8 rounded-lg bg-transparent border-0 cursor-pointer" />
+        </div>
+        <button type="submit" class="w-full btn-primary py-2.5 rounded-xl text-white font-bold text-xs sm:text-sm">
+          Save Profile
+        </button>
+      </form>
+
+      <!-- Discreet Creator Access Footer -->
+      <div class="pt-3 border-t border-slate-800/90 flex items-center justify-between text-[11px] text-slate-500">
+        <span>Mocka Arcade Local</span>
+        <button id="creatorAccessTrigger" onclick="openPinModal()" class="text-slate-400 hover:text-indigo-300 font-semibold transition flex items-center gap-1">
+          <span>🔑</span>
+          <span id="creatorAccessLabel">Creator Access</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 4-DIGIT CREATOR PIN PAD MODAL -->
+  <div id="pinModal" class="hidden fixed inset-0 z-[60] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="pinCard" class="glass-panel rounded-3xl max-w-xs w-full p-6 border-indigo-400/40 text-center space-y-5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-mono-tech uppercase tracking-wider text-slate-400">Protected Area</span>
+        <button onclick="closePinModal()" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-xs">✕</button>
+      </div>
+
+      <div class="space-y-1">
+        <div class="text-3xl">🔐</div>
+        <h3 class="text-lg font-black text-white">Enter Creator PIN</h3>
+        <p id="pinStatusMsg" class="text-xs text-slate-400 min-h-[16px]">Enter your 4-digit access code</p>
+      </div>
+
+      <!-- 4-Digit Dot Display -->
+      <div id="pinDots" class="flex items-center justify-center gap-3 py-1">
+        <div class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all"></div>
+        <div class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all"></div>
+        <div class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all"></div>
+        <div class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all"></div>
+      </div>
+
+      <!-- Numeric Keypad -->
+      <div class="grid grid-cols-3 gap-2.5 pt-1">
+        <button onclick="pinPress('1')" class="h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-white font-extrabold text-lg transition">1</button>
+        <button onclick="pinPress('2')" class="h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-white font-extrabold text-lg transition">2</button>
+        <button onclick="pinPress('3')" class="h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-white font-extrabold text-lg transition">3</button>
+        <button onclick="pinPress('4')" class="h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-white font-extrabold text-lg transition">4</button>
+        <button onclick="pinPress('5')" class="h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-white font-extrabold text-lg transition">5</button>
+        <button onclick="pinPress('6')" class="h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-white font-extrabold text-lg transition">6</button>
+        <button onclick="pinPress('7')" class="h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-white font-extrabold text-lg transition">7</button>
+        <button onclick="pinPress('8')" class="h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-white font-extrabold text-lg transition">8</button>
+        <button onclick="pinPress('9')" class="h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-white font-extrabold text-lg transition">9</button>
+        <button onclick="pinClear()" class="h-12 rounded-2xl bg-slate-800/70 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold text-xs transition">CLR</button>
+        <button onclick="pinPress('0')" class="h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-white font-extrabold text-lg transition">0</button>
+        <button onclick="pinBackspace()" class="h-12 rounded-2xl bg-slate-800/70 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold text-base transition">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. CREATOR UPLOAD / EDIT GAME STUDIO MODAL (PIN-LOCKED) -->
+  <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden border-emerald-400/40">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 id="uploadModalHeading" class="text-lg sm:text-xl font-black text-white">🚀 Upload Single-File HTML5 Game</h2>
+          <p class="text-xs text-slate-400">Pick any `.html` file from your device or paste raw HTML code below.</p>
+        </div>
+        <button onclick="closeModal('uploadModal')" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
+      </div>
+
+      <form onsubmit="handleSaveGame(event)" class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <input type="hidden" id="editGameId" value="" />
+
+        <!-- File Drop / Mobile File Picker Zone -->
+        <div
+          id="dropZone"
+          onclick="document.getElementById('htmlFileInput').click()"
+          class="border-2 border-dashed border-slate-700 hover:border-indigo-400 rounded-2xl p-5 text-center cursor-pointer bg-slate-900/60 transition"
+        >
+          <input type="file" id="htmlFileInput" accept=".html,.htm,text/html" class="hidden" onchange="handleFileSelected(event)" />
+          <div class="text-3xl mb-1.5">📄</div>
+          <p id="dropZoneTitle" class="text-xs sm:text-sm font-bold text-white">Tap to choose an `.html` game file (or drag &amp; drop)</p>
+          <p class="text-[11px] text-slate-400 mt-1">Stored in IndexedDB for multi-MB single-file HTML5 games</p>
+        </div>
+
+        <!-- Metadata Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Game Title *</label>
+            <input type="text" id="gameTitleInput" required placeholder="e.g. SkyRoute Global" class="w-full bg-slate-900 border border-slate-700 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Genre</label>
+            <select id="gameGenreInput" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white font-semibold outline-none">
+              <option value="Arcade">Arcade</option>
+              <option value="Action">Action</option>
+              <option value="Puzzle">Puzzle</option>
+              <option value="Sim/Strategy">Sim/Strategy</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Short Description *</label>
+          <textarea id="gameDescInput" required rows="2" placeholder="Describe controls, objective, and highlights..." class="w-full bg-slate-900 border border-slate-700 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none"></textarea>
+        </div>
+
+        <!-- Visual Styling & Thumbnail URL -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Icon Emoji</label>
+            <input type="text" id="gameEmojiInput" value="🎮" maxlength="4" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-center text-base text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Accent Theme</label>
+            <select id="gameGradientInput" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white font-semibold outline-none">
+              <option value="from-indigo-600 via-purple-600 to-pink-600">Cyber Indigo</option>
+              <option value="from-sky-500 via-blue-600 to-indigo-800">Sky Aviation</option>
+              <option value="from-emerald-500 via-teal-600 to-cyan-800">Matrix Emerald</option>
+              <option value="from-amber-500 via-orange-600 to-rose-700">Solar Flare</option>
+              <option value="from-rose-600 via-fuchsia-700 to-purple-900">Neon Crimson</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 cursor-pointer">
+            <input type="checkbox" id="gameMobileCheck" checked class="accent-indigo-500 w-4 h-4" />
+            <span class="text-xs font-semibold text-slate-200">📱 Touch</span>
+          </label>
+          <label class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 cursor-pointer">
+            <input type="checkbox" id="gameFeaturedCheck" class="accent-amber-500 w-4 h-4" />
+            <span class="text-xs font-semibold text-amber-300">★ Featured</span>
+          </label>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Optional Thumbnail URL</label>
+          <input type="url" id="gameThumbInput" placeholder="https://... (leave blank to use Emoji + Theme)" class="w-full bg-slate-900 border border-slate-700 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+        </div>
+
+        <!-- Raw HTML Code Editor -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[11px] font-bold uppercase text-slate-400">Single-File HTML Source Code *</label>
+            <span id="htmlByteCounter" class="font-mono-tech text-[11px] text-emerald-400">0 KB loaded</span>
+          </div>
+          <textarea
+            id="gameHtmlCodeInput"
+            required
+            rows="5"
+            oninput="updateHtmlSizeIndicator()"
+            placeholder="<!DOCTYPE html><html>... paste complete single-file HTML game code here or upload a file above ...</html>"
+            class="w-full font-mono-tech bg-slate-950 border border-slate-800 focus:border-indigo-400 rounded-xl p-3 text-[11px] text-emerald-300 outline-none"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('uploadModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-slate-300">Cancel</button>
+          <button type="submit" class="btn-emerald px-6 py-2.5 rounded-xl text-white font-extrabold text-xs sm:text-sm">
+            Publish to Arcade
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. CREATOR SETTINGS (CHANGE PIN + JSON BACKUP/RESTORE) -->
+  <div id="creatorSettingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-5 sm:p-6 border-emerald-400/30 space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-white">⚙️ Creator Studio Settings</h3>
+          <p class="text-xs text-slate-400">Manage your access PIN and local IndexedDB backups.</p>
+        </div>
+        <button onclick="closeModal('creatorSettingsModal')" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Change Creator PIN -->
+      <form onsubmit="handleChangePin(event)" class="bg-slate-900/90 rounded-2xl p-4 border border-slate-800 space-y-3">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">🔐 Change 4-Digit Creator PIN</div>
+        <div class="flex gap-2">
+          <input
+            type="password"
+            id="newPinInput"
+            inputmode="numeric"
+            pattern="[0-9]{4}"
+            maxlength="4"
+            required
+            placeholder="New 4-digit PIN"
+            class="flex-1 bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2 text-sm font-mono-tech text-white outline-none"
+          />
+          <button type="submit" class="btn-emerald px-4 py-2 rounded-xl text-white font-bold text-xs">Update</button>
+        </div>
+      </form>
+
+      <!-- Export / Import JSON Library -->
+      <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-800 space-y-3">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">💾 IndexedDB Game Library Backup</div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Export your entire game catalog as a `.json` file or restore a backup on another device.
+        </p>
+        <div class="space-y-2">
+          <button onclick="exportArcadeCatalog()" class="w-full btn-primary py-2.5 rounded-xl text-white font-bold text-xs">
+            ⬇️ Export Library (.JSON)
+          </button>
+          <label class="w-full block text-center py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-emerald-300 cursor-pointer transition">
+            ⬆️ Import Backup (.JSON)
+            <input type="file" accept=".json,application/json" class="hidden" onchange="importArcadeCatalog(event)" />
+          </label>
+        </div>
+      </div>
+
+      <button onclick="lockCreatorMode(); closeModal('creatorSettingsModal');" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 font-bold text-xs transition">
+        🔒 Lock Creator Mode Now
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. STAR RATING MODAL -->
+  <div id="rateModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center space-y-4 border-amber-400/40">
+      <div class="text-3xl">⭐</div>
+      <h3 class="text-lg font-black text-white">Rate This Game</h3>
+      <p id="rateGameName" class="text-xs text-slate-400">How was your play session?</p>
+      <div class="flex items-center justify-center gap-2 py-2">
+        <button onclick="submitGameRating(1)" class="w-11 h-11 rounded-2xl bg-slate-800 hover:bg-amber-500/30 border border-slate-700 hover:border-amber-400 text-sm font-bold transition">1★</button>
+        <button onclick="submitGameRating(2)" class="w-11 h-11 rounded-2xl bg-slate-800 hover:bg-amber-500/30 border border-slate-700 hover:border-amber-400 text-sm font-bold transition">2★</button>
+        <button onclick="submitGameRating(3)" class="w-11 h-11 rounded-2xl bg-slate-800 hover:bg-amber-500/30 border border-slate-700 hover:border-amber-400 text-sm font-bold transition">3★</button>
+        <button onclick="submitGameRating(4)" class="w-11 h-11 rounded-2xl bg-slate-800 hover:bg-amber-500/30 border border-slate-700 hover:border-amber-400 text-sm font-bold transition">4★</button>
+        <button onclick="submitGameRating(5)" class="w-11 h-11 rounded-2xl bg-slate-800 hover:bg-amber-500/30 border border-slate-700 hover:border-amber-400 text-sm font-bold transition">5★</button>
+      </div>
+      <button onclick="closeModal('rateModal')" class="text-xs text-slate-400 hover:text-white">Cancel</button>
+    </div>
+  </div>
+
+  <!-- 6. DELETE CONFIRMATION MODAL (NO NATIVE confirm()) -->
+  <div id="deleteConfirmModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center space-y-4 border-rose-500/40">
+      <div class="text-3xl">🗑️</div>
+      <h3 class="text-lg font-black text-white">Delete Game?</h3>
+      <p id="deleteConfirmText" class="text-xs text-slate-300">Are you sure you want to remove this game from the arcade?</p>
+      <div class="flex items-center justify-center gap-2.5 pt-2">
+        <button onclick="closeModal('deleteConfirmModal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">Cancel</button>
+        <button onclick="confirmDeleteGame()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white">Delete</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * MOCKA ARCADE — BUILT-IN GAMES, INDEXEDDB STORAGE & CREATOR PIN LOCK
+ * ============================================================================
+ */
+
+// 1. THREE COMPLETE BUILT-IN SINGLE-FILE HTML5 GAMES
+const STARTER_GAMES = [
+  {
+    id: 'builtin_neon_orbit',
+    title: 'Neon Orbit Dodge',
+    genre: 'Arcade',
+    description: 'Orbit a neon core and tap/click or press Space to flip between inner and outer rings. Dodge incoming laser pulses and collect glowing energy orbs!',
+    emoji: '🛸',
+    gradient: 'from-indigo-600 via-purple-600 to-pink-600',
+    thumbnailUrl: '',
+    mobileReady: true,
+    featured: true,
+    plays: 148,
+    ratingSum: 24.5,
+    ratingCount: 5,
+    createdAt: Date.now() - 300000,
+    htmlCode: `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#050814;color:#fff;font-family:system-ui,sans-serif;overflow:hidden;height:100vh}
+canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;top:14px;left:0;right:0;text-align:center;pointer-events:none}
+.sc{font-size:38px;font-weight:900;letter-spacing:2px;text-shadow:0 0 18px #818cf8}
+.best{font-size:12px;color:#a5b4fc;font-weight:700;margin-top:2px}
+.hint{font-size:11px;color:#94a3b8;margin-top:4px}
+#over{position:fixed;inset:0;background:rgba(5,8,20,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+button{background:linear-gradient(135deg,#6366f1,#ec4899);border:0;color:#fff;padding:14px 34px;border-radius:16px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(99,102,241,.4)}
+</style></head><body>
+<div id="hud">
+  <div class="sc" id="sc">0</div>
+  <div class="best" id="bestTxt">BEST: 0</div>
+  <div class="hint">TAP / CLICK / SPACE TO FLIP ORBIT RING</div>
+</div>
+<canvas id="c"></canvas>
+<div id="over">
+  <h1 style="font-size:30px;color:#f43f5e">CORE BREACHED</h1>
+  <p id="fsc" style="color:#cbd5e1;font-size:15px"></p>
+  <button onclick="reset()">PLAY AGAIN</button>
+</div>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+let w,h,cx,cy,R_IN,R_OUT,angle=0,lane=1,curR=0,score=0,best=Number(localStorage.getItem('nod_best')||0),dead=false,pulses=[],orb=null,sparks=[],tick=0;
+function resize(){w=c.width=innerWidth;h=c.height=innerHeight;cx=w/2;cy=h/2;const m=Math.min(w,h);R_IN=m*0.21;R_OUT=m*0.34;curR=lane?R_OUT:R_IN}
+window.onresize=resize;resize();
+document.getElementById('bestTxt').textContent='BEST: '+best;
+function spawnOrb(){orb={a:Math.random()*Math.PI*2,lane:Math.random()<0.5?0:1}}
+function burst(x,y,col){for(let i=0;i<14;i++){const a=Math.random()*Math.PI*2,sp=1.5+Math.random()*4;sparks.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,col})}}
+function reset(){angle=0;lane=1;curR=R_OUT;score=0;dead=false;pulses=[];sparks=[];tick=0;spawnOrb();document.getElementById('over').style.display='none';document.getElementById('sc').textContent=0}
+function flip(){if(!dead)lane=lane?0:1}
+window.addEventListener('pointerdown',flip);
+window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='ArrowDown'){e.preventDefault();flip()}});
+spawnOrb();
+function loop(){
+  ctx.fillStyle='rgba(5,8,20,0.32)';ctx.fillRect(0,0,w,h);
+  // Draw inner and outer orbit rings
+  [R_IN,R_OUT].forEach((r,idx)=>{
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.strokeStyle=lane===idx?'rgba(129,140,248,0.55)':'rgba(99,102,241,0.18)';
+    ctx.lineWidth=lane===idx?3:2;ctx.stroke();
+  });
+  // Core
+  ctx.beginPath();ctx.arc(cx,cy,20,0,Math.PI*2);ctx.fillStyle='#4f46e5';ctx.shadowBlur=18;ctx.shadowColor='#6366f1';ctx.fill();ctx.shadowBlur=0;
+  if(!dead){
+    tick++;
+    angle+=0.032+Math.min(0.028,score*0.0007);
+    const targetR=lane?R_OUT:R_IN;
+    curR+=(targetR-curR)*0.24;
+    if(tick%Math.max(26,64-score)===0){
+      const a=Math.random()*Math.PI*2;
+      const spd=2.6+Math.min(3.5,score*0.05);
+      pulses.push({x:cx+Math.cos(a)*(Math.max(w,h)*0.68),y:cy+Math.sin(a)*(Math.max(w,h)*0.68),vx:-Math.cos(a)*spd,vy:-Math.sin(a)*spd});
+    }
+  }
+  const px=cx+Math.cos(angle)*curR,py=cy+Math.sin(angle)*curR;
+  // Energy Orb
+  if(orb){
+    const or=orb.lane?R_OUT:R_IN,ox=cx+Math.cos(orb.a)*or,oy=cy+Math.sin(orb.a)*or;
+    ctx.beginPath();ctx.arc(ox,oy,10,0,Math.PI*2);ctx.fillStyle='#fbbf24';ctx.shadowBlur=14;ctx.shadowColor='#fbbf24';ctx.fill();ctx.shadowBlur=0;
+    if(!dead && Math.hypot(px-ox,py-oy)<22){
+      score++;document.getElementById('sc').textContent=score;
+      if(score>best){best=score;localStorage.setItem('nod_best',best);document.getElementById('bestTxt').textContent='BEST: '+best}
+      burst(ox,oy,'#fbbf24');spawnOrb();
+    }
+  }
+  // Player ship
+  ctx.beginPath();ctx.arc(px,py,11,0,Math.PI*2);ctx.fillStyle='#38bdf8';ctx.shadowBlur=16;ctx.shadowColor='#38bdf8';ctx.fill();ctx.shadowBlur=0;
+  // Laser pulses
+  for(let i=pulses.length-1;i>=0;i--){
+    const p=pulses[i];p.x+=p.vx;p.y+=p.vy;
+    ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.fillStyle='#f43f5e';ctx.fill();
+    if(!dead && Math.hypot(px-p.x,py-p.y)<18){
+      dead=true;burst(px,py,'#f43f5e');
+      document.getElementById('fsc').textContent='Score: '+score+'  •  Best: '+best;
+      document.getElementById('over').style.display='flex';
+    }
+    if(Math.hypot(p.x-cx,p.y-cy)<18)pulses.splice(i,1);
+  }
+  // Sparks
+  for(let i=sparks.length-1;i>=0;i--){
+    const s=sparks[i];s.x+=s.vx;s.y+=s.vy;s.life-=0.04;
+    if(s.life<=0){sparks.splice(i,1);continue}
+    ctx.globalAlpha=s.life;ctx.fillStyle=s.col;ctx.fillRect(s.x,s.y,4,4);ctx.globalAlpha=1;
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+<\/script></body></html>`
+  },
+  {
+    id: 'builtin_cyber_breaker',
+    title: 'Cyber Brick Breaker',
+    genre: 'Action',
+    description: 'Neon breakout with smooth touch-drag or mouse paddle controls, glowing multi-hit bricks, particle sparks, lives, and escalating levels.',
+    emoji: '🧱',
+    gradient: 'from-emerald-500 via-teal-600 to-cyan-800',
+    thumbnailUrl: '',
+    mobileReady: true,
+    featured: false,
+    plays: 104,
+    ratingSum: 19.5,
+    ratingCount: 4,
+    createdAt: Date.now() - 600000,
+    htmlCode: `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#040d12;color:#fff;font-family:system-ui,sans-serif;overflow:hidden;height:100vh}
+canvas{display:block;width:100%;height:100%}
+#ui{position:fixed;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;font-weight:800;font-size:14px;pointer-events:none;color:#6ee7b7}
+#msg{position:fixed;inset:0;background:rgba(4,13,18,.9);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+button{background:#10b981;border:0;color:#042f2e;padding:12px 30px;border-radius:14px;font-weight:900;font-size:15px;cursor:pointer}
+</style></head><body>
+<div id="ui"><span id="sc">SCORE: 0</span><span id="lv">LVL 1</span><span id="lives">❤️❤️❤️</span></div>
+<canvas id="c"></canvas>
+<div id="msg"><h2 id="mtitle" style="font-size:28px">SYSTEM CRASH</h2><p id="msub" style="color:#94a3b8"></p><button onclick="init()">PLAY AGAIN</button></div>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+let w,h,px,pw,bx,by,vx,vy,bricks=[],sparks=[],score=0,level=1,lives=3,over=false;
+function resize(){w=c.width=innerWidth;h=c.height=innerHeight;pw=Math.min(130,w*0.26);if(!px)px=w/2-pw/2}
+window.onresize=resize;resize();
+function burst(x,y,col){for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2,sp=1.5+Math.random()*3.5;sparks.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,col})}}
+function buildBricks(){
+  bricks=[];const cols=Math.max(5,Math.floor(w/66)),rows=4+Math.min(3,level);
+  const bw=(w-32-(cols-1)*6)/cols;
+  const colors=['#10b981','#06b6d4','#8b5cf6','#f59e0b','#ec4899'];
+  for(let r=0;r<rows;r++)for(let col=0;col<cols;col++){
+    const hp=r===0&&level>1?2:1;
+    bricks.push({x:16+col*(bw+6),y:54+r*26,w:bw,h:20,color:colors[r%colors.length],hp,maxHp:hp});
+  }
+}
+function resetBall(){bx=w/2;by=h-90;vx=(Math.random()<0.5?-1:1)*(3.5+level*0.3);vy=-(4.4+level*0.3)}
+function init(){score=0;level=1;lives=3;over=false;px=w/2-pw/2;sparks=[];resetBall();buildBricks();document.getElementById('msg').style.display='none'}
+function movePaddle(clientX){px=Math.max(6,Math.min(w-pw-6,clientX-pw/2))}
+window.addEventListener('pointermove',e=>movePaddle(e.clientX));
+window.addEventListener('touchmove',e=>{if(e.touches[0])movePaddle(e.touches[0].clientX)},{passive:true});
+init();
+function loop(){
+  ctx.fillStyle='#040d12';ctx.fillRect(0,0,w,h);
+  if(!over){
+    bx+=vx;by+=vy;
+    if(bx<8){bx=8;vx=Math.abs(vx)}
+    if(bx>w-8){bx=w-8;vx=-Math.abs(vx)}
+    if(by<8){by=8;vy=Math.abs(vy)}
+    if(by>h-38 && by<h-20 && bx>px-4 && bx<px+pw+4 && vy>0){
+      vy=-Math.abs(vy);vx=((bx-(px+pw/2))/(pw/2))*6;burst(bx,h-32,'#34d399');
+    }
+    if(by>h+12){
+      lives--;
+      if(lives<=0){
+        over=true;
+        document.getElementById('mtitle').textContent='GAME OVER';
+        document.getElementById('msub').textContent='Final Score: '+score+' • Level '+level;
+        document.getElementById('msg').style.display='flex';
+      } else { resetBall(); }
+    }
+    let rem=0;
+    for(const b of bricks){
+      if(b.hp<=0)continue;rem++;
+      if(bx+6>b.x && bx-6<b.x+b.w && by+6>b.y && by-6<b.y+b.h){
+        b.hp--;vy*=-1;score+=b.hp===0?15:5;burst(bx,by,b.color);break;
+      }
+    }
+    if(rem===0){level++;resetBall();buildBricks()}
+  }
+  for(const b of bricks){
+    if(b.hp<=0)continue;
+    ctx.fillStyle=b.color;ctx.globalAlpha=b.hp>1?1:0.85;
+    ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,5);ctx.fill();
+    if(b.hp>1){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+    ctx.globalAlpha=1;
+  }
+  ctx.fillStyle='#34d399';ctx.shadowBlur=12;ctx.shadowColor='#10b981';
+  ctx.beginPath();ctx.roundRect(px,h-32,pw,14,7);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx,by,8,0,Math.PI*2);ctx.fill();
+  for(let i=sparks.length-1;i>=0;i--){
+    const s=sparks[i];s.x+=s.vx;s.y+=s.vy;s.life-=0.05;
+    if(s.life<=0){sparks.splice(i,1);continue}
+    ctx.globalAlpha=s.life;ctx.fillStyle=s.col;ctx.fillRect(s.x,s.y,4,4);ctx.globalAlpha=1;
+  }
+  document.getElementById('sc').textContent='SCORE: '+score;
+  document.getElementById('lv').textContent='LVL '+level;
+  document.getElementById('lives').textContent='❤️'.repeat(Math.max(0,lives));
+  requestAnimationFrame(loop);
+}
+loop();
+<\/script></body></html>`
+  },
+  {
+    id: 'builtin_2048_terminal',
+    title: '2048 Terminal Edition',
+    genre: 'Puzzle',
+    description: 'Sleek hacker-terminal 2048 puzzle with touch swipe + arrow key support, 1-step Undo, instant restart, and live score tracking.',
+    emoji: '🔢',
+    gradient: 'from-amber-500 via-orange-600 to-rose-700',
+    thumbnailUrl: '',
+    mobileReady: true,
+    featured: false,
+    plays: 121,
+    ratingSum: 23.5,
+    ratingCount: 5,
+    createdAt: Date.now() - 900000,
+    htmlCode: `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#070b14;color:#f8fafc;font-family:ui-monospace,SFMono-Regular,monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:16px}
+.top{width:100%;max-width:360px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px}
+.badge{background:#111827;border:1px solid #334155;padding:8px 12px;border-radius:12px;font-weight:800;font-size:13px;color:#34d399}
+.btns{display:flex;gap:6px}
+button{background:#1e293b;color:#f8fafc;border:1px solid #475569;padding:8px 12px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer}
+button.pri{background:#f59e0b;color:#0f172a;border-color:#f59e0b}
+.grid{width:100%;max-width:360px;aspect-ratio:1;background:#111827;border:1px solid #1e293b;padding:10px;border-radius:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cell{background:#090d16;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;transition:transform .1s}
+</style></head><body>
+<div class="top">
+  <div class="badge" id="sc">SCORE: 0</div>
+  <div class="btns">
+    <button onclick="undo()">UNDO</button>
+    <button class="pri" onclick="start()">RESET</button>
+  </div>
+</div>
+<div class="grid" id="grid"></div>
+<p style="margin-top:12px;font-size:11px;color:#94a3b8">Swipe or use Arrow Keys / WASD to merge tiles</p>
+<script>
+let board,score,prevBoard=null,prevScore=0;
+const colors={2:'#1e293b',4:'#334155',8:'#0284c7',16:'#2563eb',32:'#7c3aed',64:'#c026d3',128:'#e11d48',256:'#ea580c',512:'#d97706',1024:'#059669',2048:'#fbbf24'};
+function start(){board=Array(16).fill(0);score=0;prevBoard=null;addTile();addTile();render()}
+function undo(){if(!prevBoard)return;board=[...prevBoard];score=prevScore;prevBoard=null;render()}
+function addTile(){const empty=board.map((v,i)=>v===0?i:-1).filter(i=>i>=0);if(empty.length)board[empty[Math.floor(Math.random()*empty.length)]]=Math.random()<0.9?2:4}
+function render(){
+  document.getElementById('sc').textContent='SCORE: '+score;
+  const g=document.getElementById('grid');g.innerHTML='';
+  board.forEach(v=>{const d=document.createElement('div');d.className='cell';if(v){d.textContent=v;d.style.background=colors[v]||'#10b981';d.style.color=v===2048?'#0f172a':'#fff'}g.appendChild(d)});
+}
+function slide(row){
+  let arr=row.filter(v=>v);
+  for(let i=0;i<arr.length-1;i++){if(arr[i]===arr[i+1]){arr[i]*=2;score+=arr[i];arr.splice(i+1,1)}}
+  while(arr.length<4)arr.push(0);return arr;
+}
+function move(dir){
+  const snap=[...board],snapScore=score,prev=board.join(',');
+  for(let i=0;i<4;i++){
+    let line=[];
+    for(let j=0;j<4;j++)line.push(dir<2?board[i*4+j]:board[j*4+i]);
+    if(dir===1||dir===3)line.reverse();
+    line=slide(line);
+    if(dir===1||dir===3)line.reverse();
+    for(let j=0;j<4;j++){if(dir<2)board[i*4+j]=line[j];else board[j*4+i]=line[j]}
+  }
+  if(board.join(',')!==prev){prevBoard=snap;prevScore=snapScore;addTile();render()}
+}
+window.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='a')move(0);
+  if(e.key==='ArrowRight'||e.key==='d')move(1);
+  if(e.key==='ArrowUp'||e.key==='w')move(2);
+  if(e.key==='ArrowDown'||e.key==='s')move(3);
+});
+let sx=0,sy=0;
+window.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+window.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;
+  if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:0);else move(dy>0?3:2);
+});
+start();
+<\/script></body></html>`
+  }
+];
+
+// 2. INDEXEDDB STORAGE ADAPTER WITH FALLBACK & ERROR HANDLING
+const DB_NAME = 'MockaArcadeDB_v2';
+const DB_VERSION = 1;
+const STORE_GAMES = 'games';
+const USER_STORAGE_KEY = 'mocka_arcade_player_v2';
+const CREATOR_PIN_KEY = 'mocka_creator_pin_v2';
+const CREATOR_SESSION_KEY = 'mocka_creator_unlocked_v2';
+const DEFAULT_PIN = '7373';
+
+let dbInstance = null;
+
+function initIndexedDB() {
+  return new Promise((resolve) => {
+    try {
+      if (!window.indexedDB) {
+        resolve(null);
+        return;
+      }
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_GAMES)) {
+          db.createObjectStore(STORE_GAMES, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = (e) => {
+        dbInstance = e.target.result;
+        resolve(dbInstance);
+      };
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+const ArcadeStorage = {
+  async getAllGames() {
+    if (dbInstance) {
+      return new Promise((resolve) => {
+        try {
+          const tx = dbInstance.transaction(STORE_GAMES, 'readonly');
+          const req = tx.objectStore(STORE_GAMES).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        } catch {
+          resolve([]);
+        }
+      });
+    }
+    try {
+      return JSON.parse(localStorage.getItem('mocka_arcade_fallback_games_v2') || '[]');
+    } catch {
+      return [];
+    }
+  },
+
+  async saveGame(gameObj) {
+    if (dbInstance) {
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = dbInstance.transaction(STORE_GAMES, 'readwrite');
+          const req = tx.objectStore(STORE_GAMES).put(gameObj);
+          req.onsuccess = () => resolve(gameObj);
+          req.onerror = () => reject(req.error);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+    const all = await this.getAllGames();
+    const idx = all.findIndex(g => g.id === gameObj.id);
+    if (idx >= 0) all[idx] = gameObj;
+    else all.push(gameObj);
+    localStorage.setItem('mocka_arcade_fallback_games_v2', JSON.stringify(all));
+    return gameObj;
+  },
+
+  async deleteGame(gameId) {
+    if (dbInstance) {
+      return new Promise((resolve) => {
+        try {
+          const tx = dbInstance.transaction(STORE_GAMES, 'readwrite');
+          tx.objectStore(STORE_GAMES).delete(gameId);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+    }
+    const all = (await this.getAllGames()).filter(g => g.id !== gameId);
+    localStorage.setItem('mocka_arcade_fallback_games_v2', JSON.stringify(all));
+    return true;
+  }
+};
+
+// 3. APPLICATION STATE
+let gamesCatalog = [];
+let activeCategory = 'All';
+let currentPlayingGame = null;
+let pendingDeleteGameId = null;
+let pinBuffer = '';
+
+// Default to Player Mode unless unlocked in current sessionStorage
+let isCreatorUnlocked = sessionStorage.getItem(CREATOR_SESSION_KEY) === '1';
+
+let currentUser = loadUser();
+
+function loadUser() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(USER_STORAGE_KEY));
+    if (saved && saved.username) return saved;
+  } catch (e) {}
+  return {
+    username: 'PlayerOne',
+    avatarColor: '#6366f1',
+    xp: 0,
+    favorites: ['builtin_neon_orbit'],
+    recentIds: []
+  };
+}
+
+function saveUser() {
+  try {
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(currentUser));
+  } catch (e) {}
+  updateUIState();
+}
+
+function getStoredCreatorPin() {
+  return localStorage.getItem(CREATOR_PIN_KEY) || DEFAULT_PIN;
+}
+
+// 4. CREATOR PIN LOCK & UNLOCK SYSTEM
+function updateUIState() {
+  const level = Math.floor(currentUser.xp / 100) + 1;
+  const initial = currentUser.username.charAt(0).toUpperCase();
+
+  // Navbar User Pill
+  const navAvatar = document.getElementById('navAvatar');
+  navAvatar.textContent = initial;
+  navAvatar.style.backgroundColor = currentUser.avatarColor;
+  document.getElementById('navUsername').textContent = currentUser.username;
+  document.getElementById('navUserXp').textContent = `LVL ${level} • ${currentUser.xp} XP`;
+
+  // Profile Modal Info
+  const modalAvatar = document.getElementById('modalAvatar');
+  modalAvatar.textContent = initial;
+  modalAvatar.style.backgroundColor = currentUser.avatarColor;
+  document.getElementById('modalUsername').textContent = currentUser.username;
+  document.getElementById('modalLevelBadge').textContent = `LVL ${level}`;
+  document.getElementById('modalUserStats').textContent = `${currentUser.xp} XP • ${currentUser.favorites.length} Favorites`;
+
+  // Toggle Creator-Only UI Elements
+  const creatorNav = document.getElementById('creatorNavControls');
+  const creatorBadge = document.getElementById('navCreatorBadge');
+  const accessLabel = document.getElementById('creatorAccessLabel');
+
+  if (isCreatorUnlocked) {
+    creatorNav.classList.remove('hidden');
+    creatorBadge.classList.remove('hidden');
+    accessLabel.textContent = 'Creator Mode Active (Lock)';
+  } else {
+    creatorNav.classList.add('hidden');
+    creatorBadge.classList.add('hidden');
+    accessLabel.textContent = 'Creator Access';
+  }
+}
+
+function openProfileModal() {
+  updateUIState();
+  document.getElementById('profileUsernameInput').value = currentUser.username;
+  document.getElementById('profileColorInput').value = currentUser.avatarColor;
+  openModal('profileModal');
+}
+
+function handleSaveProfile(e) {
+  e.preventDefault();
+  const name = document.getElementById('profileUsernameInput').value.trim();
+  if (!name) return;
+  currentUser.username = name;
+  currentUser.avatarColor = document.getElementById('profileColorInput').value;
+  saveUser();
+  closeModal('profileModal');
+  showToast(`Profile updated for ${currentUser.username}!`, 'indigo');
+}
+
+function openPinModal() {
+  closeModal('profileModal');
+  if (isCreatorUnlocked) {
+    lockCreatorMode();
+    return;
+  }
+  pinBuffer = '';
+  updatePinDots();
+  document.getElementById('pinStatusMsg').textContent = 'Enter your 4-digit access code';
+  document.getElementById('pinStatusMsg').className = 'text-xs text-slate-400 min-h-[16px]';
+  openModal('pinModal');
+}
+
+function closePinModal() {
+  pinBuffer = '';
+  updatePinDots();
+  closeModal('pinModal');
+}
+
+function pinPress(digit) {
+  if (pinBuffer.length >= 4) return;
+  pinBuffer += digit;
+  updatePinDots();
+  if (pinBuffer.length === 4) {
+    setTimeout(verifyPin, 120);
+  }
+}
+
+function pinBackspace() {
+  pinBuffer = pinBuffer.slice(0, -1);
+  updatePinDots();
+}
+
+function pinClear() {
+  pinBuffer = '';
+  updatePinDots();
+}
+
+function updatePinDots() {
+  const dots = document.getElementById('pinDots').children;
+  for (let i = 0; i < 4; i++) {
+    if (i < pinBuffer.length) {
+      dots[i].className = 'w-3.5 h-3.5 rounded-full bg-indigo-400 border-2 border-indigo-300 shadow-[0_0_10px_#818cf8] transition-all';
+    } else {
+      dots[i].className = 'w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all';
+    }
+  }
+}
+
+function verifyPin() {
+  if (pinBuffer === getStoredCreatorPin()) {
+    isCreatorUnlocked = true;
+    sessionStorage.setItem(CREATOR_SESSION_KEY, '1');
+    closePinModal();
+    updateUIState();
+    renderGameGrid();
+    showToast('Creator Mode Unlocked', 'emerald');
+  } else {
+    const card = document.getElementById('pinCard');
+    const msg = document.getElementById('pinStatusMsg');
+    msg.textContent = 'Incorrect PIN. Try again.';
+    msg.className = 'text-xs text-rose-400 font-semibold min-h-[16px]';
+    card.classList.remove('animate-shake');
+    void card.offsetWidth;
+    card.classList.add('animate-shake');
+    pinBuffer = '';
+    setTimeout(updatePinDots, 260);
+  }
+}
+
+function lockCreatorMode() {
+  isCreatorUnlocked = false;
+  sessionStorage.removeItem(CREATOR_SESSION_KEY);
+  updateUIState();
+  renderGameGrid();
+  showToast('Creator Mode Locked', 'sky');
+}
+
+// Keyboard support when PIN modal is open
+window.addEventListener('keydown', (e) => {
+  const pinModal = document.getElementById('pinModal');
+  if (pinModal.classList.contains('hidden')) return;
+  if (e.key >= '0' && e.key <= '9') pinPress(e.key);
+  else if (e.key === 'Backspace') pinBackspace();
+  else if (e.key === 'Escape') closePinModal();
+});
+
+// 5. CREATOR STUDIO: UPLOAD, EDIT, FEATURE, DELETE, PIN CHANGE & BACKUP
+function openCreatorSettingsModal() {
+  if (!isCreatorUnlocked) return;
+  document.getElementById('newPinInput').value = '';
+  openModal('creatorSettingsModal');
+}
+
+function handleChangePin(e) {
+  e.preventDefault();
+  if (!isCreatorUnlocked) return;
+  const val = document.getElementById('newPinInput').value.trim();
+  if (!/^\d{4}$/.test(val)) {
+    showToast('PIN must be exactly 4 digits.', 'rose');
+    return;
+  }
+  localStorage.setItem(CREATOR_PIN_KEY, val);
+  document.getElementById('newPinInput').value = '';
+  showToast('Creator PIN updated!', 'emerald');
+}
+
+function openUploadModal(editGame = null) {
+  if (!isCreatorUnlocked) return;
+
+  document.getElementById('editGameId').value = editGame ? editGame.id : '';
+  document.getElementById('uploadModalHeading').textContent = editGame ? `✏️ Edit "${editGame.title}"` : '🚀 Upload Single-File HTML5 Game';
+  document.getElementById('gameTitleInput').value = editGame ? editGame.title : '';
+  document.getElementById('gameGenreInput').value = editGame ? editGame.genre : 'Arcade';
+  document.getElementById('gameDescInput').value = editGame ? editGame.description : '';
+  document.getElementById('gameEmojiInput').value = editGame ? editGame.emoji : '🎮';
+  document.getElementById('gameGradientInput').value = editGame ? editGame.gradient : 'from-indigo-600 via-purple-600 to-pink-600';
+  document.getElementById('gameThumbInput').value = editGame ? (editGame.thumbnailUrl || '') : '';
+  document.getElementById('gameMobileCheck').checked = editGame ? editGame.mobileReady : true;
+  document.getElementById('gameFeaturedCheck').checked = editGame ? editGame.featured : false;
+  document.getElementById('gameHtmlCodeInput').value = editGame ? editGame.htmlCode : '';
+  document.getElementById('dropZoneTitle').textContent = editGame ? 'Loaded existing HTML source (tap to replace)' : 'Tap to choose an `.html` game file (or drag & drop)';
+  updateHtmlSizeIndicator();
+  openModal('uploadModal');
+}
+
+function handleFileSelected(e) {
+  const file = e.target.files && e.target.files[0];
+  if (file) readHtmlFile(file);
+}
+
+function readHtmlFile(file) {
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const content = ev.target.result || '';
+    document.getElementById('gameHtmlCodeInput').value = content;
+    document.getElementById('dropZoneTitle').textContent = `✅ Loaded: ${file.name}`;
+    updateHtmlSizeIndicator();
+
+    const titleInput = document.getElementById('gameTitleInput');
+    if (!titleInput.value.trim()) {
+      const titleMatch = content.match(/<title[^>]*>([^<]+)<\/title>/i);
+      if (titleMatch && titleMatch[1]) {
+        titleInput.value = titleMatch[1].split('—')[0].trim().slice(0, 42);
+      } else {
+        titleInput.value = file.name.replace(/\.(html|htm)$/i, '').replace(/[-_]/g, ' ');
+      }
+    }
+    showToast(`Loaded ${file.name} (${formatBytes(content.length)})`, 'emerald');
+  };
+  reader.onerror = () => showToast('Could not read file.', 'rose');
+  reader.readAsText(file);
+}
+
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  dropZone.classList.add('drop-zone-active');
+});
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-zone-active'));
+dropZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropZone.classList.remove('drop-zone-active');
+  const file = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (file) readHtmlFile(file);
+});
+
+function updateHtmlSizeIndicator() {
+  const code = document.getElementById('gameHtmlCodeInput').value || '';
+  document.getElementById('htmlByteCounter').textContent = `${formatBytes(code.length)} loaded`;
+}
+
+async function handleSaveGame(e) {
+  e.preventDefault();
+  if (!isCreatorUnlocked) return;
+
+  const editId = document.getElementById('editGameId').value;
+  const title = document.getElementById('gameTitleInput').value.trim();
+  const genre = document.getElementById('gameGenreInput').value;
+  const description = document.getElementById('gameDescInput').value.trim();
+  const emoji = document.getElementById('gameEmojiInput').value.trim() || '🎮';
+  const gradient = document.getElementById('gameGradientInput').value;
+  const thumbnailUrl = document.getElementById('gameThumbInput').value.trim();
+  const mobileReady = document.getElementById('gameMobileCheck').checked;
+  const featured = document.getElementById('gameFeaturedCheck').checked;
+  const htmlCode = document.getElementById('gameHtmlCodeInput').value.trim();
+
+  if (!title || !htmlCode) {
+    showToast('Game Title and HTML Code are required!', 'rose');
+    return;
+  }
+
+  if (featured) {
+    for (const g of gamesCatalog) {
+      if (g.featured && g.id !== editId) {
+        g.featured = false;
+        await ArcadeStorage.saveGame(g);
+      }
+    }
+  }
+
+  const existing = editId ? gamesCatalog.find(g => g.id === editId) : null;
+  const gameRecord = {
+    id: existing ? existing.id : 'game_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    title,
+    genre,
+    description,
+    emoji,
+    gradient,
+    thumbnailUrl,
+    mobileReady,
+    featured,
+    plays: existing ? existing.plays : 0,
+    ratingSum: existing ? existing.ratingSum : 5.0,
+    ratingCount: existing ? existing.ratingCount : 1,
+    createdAt: existing ? existing.createdAt : Date.now(),
+    htmlCode
+  };
+
+  try {
+    await ArcadeStorage.saveGame(gameRecord);
+    gamesCatalog = await ArcadeStorage.getAllGames();
+    closeModal('uploadModal');
+    renderLobby();
+    showToast(existing ? `Updated "${title}"!` : `Published "${title}"!`, 'emerald');
+  } catch {
+    showToast('Storage error while saving game.', 'rose');
+  }
+}
+
+async function toggleFeatureGame(gameId, event) {
+  event.stopPropagation();
+  if (!isCreatorUnlocked) return;
+  for (const g of gamesCatalog) {
+    g.featured = g.id === gameId;
+    await ArcadeStorage.saveGame(g);
+  }
+  gamesCatalog = await ArcadeStorage.getAllGames();
+  renderLobby();
+  showToast('Updated Featured Spotlight!', 'amber');
+}
+
+function editGameById(gameId, event) {
+  event.stopPropagation();
+  if (!isCreatorUnlocked) return;
+  const game = gamesCatalog.find(g => g.id === gameId);
+  if (game) openUploadModal(game);
+}
+
+function requestDeleteGame(gameId, event) {
+  event.stopPropagation();
+  if (!isCreatorUnlocked) return;
+  const game = gamesCatalog.find(g => g.id === gameId);
+  if (!game) return;
+  pendingDeleteGameId = gameId;
+  document.getElementById('deleteConfirmText').textContent = `Remove "${game.title}" permanently from your local arcade?`;
+  openModal('deleteConfirmModal');
+}
+
+async function confirmDeleteGame() {
+  if (!pendingDeleteGameId || !isCreatorUnlocked) return;
+  const game = gamesCatalog.find(g => g.id === pendingDeleteGameId);
+  await ArcadeStorage.deleteGame(pendingDeleteGameId);
+  gamesCatalog = await ArcadeStorage.getAllGames();
+  currentUser.favorites = currentUser.favorites.filter(id => id !== pendingDeleteGameId);
+  currentUser.recentIds = currentUser.recentIds.filter(id => id !== pendingDeleteGameId);
+  pendingDeleteGameId = null;
+  saveUser();
+  closeModal('deleteConfirmModal');
+  renderLobby();
+  if (game) showToast(`Deleted "${game.title}"`, 'amber');
+}
+
+function exportArcadeCatalog() {
+  if (!isCreatorUnlocked) return;
+  const payload = JSON.stringify({ exportedAt: new Date().toISOString(), games: gamesCatalog }, null, 2);
+  const blob = new Blob([payload], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `mocka-arcade-backup-${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Exported Arcade JSON backup!', 'emerald');
+}
+
+function importArcadeCatalog(e) {
+  if (!isCreatorUnlocked) return;
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      const list = Array.isArray(data) ? data : data.games;
+      if (!Array.isArray(list)) throw new Error('Invalid');
+      let count = 0;
+      for (const g of list) {
+        if (g.id && g.title && g.htmlCode) {
+          await ArcadeStorage.saveGame(g);
+          count++;
+        }
+      }
+      gamesCatalog = await ArcadeStorage.getAllGames();
+      closeModal('creatorSettingsModal');
+      renderLobby();
+      showToast(`Imported ${count} games into Mocka Arcade!`, 'emerald');
+    } catch {
+      showToast('Invalid JSON backup file.', 'rose');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// 6. ARCADE LOBBY RENDERING
+function renderLobby() {
+  renderFeaturedHero();
+  renderCategoryPills();
+  renderRecentStrip();
+  renderGameGrid();
+}
+
+function renderFeaturedHero() {
+  if (gamesCatalog.length === 0) return;
+  const featured = gamesCatalog.find(g => g.featured) || gamesCatalog[0];
+  const avgRating = (featured.ratingSum / Math.max(1, featured.ratingCount)).toFixed(1);
+
+  document.getElementById('heroTitle').textContent = featured.title;
+  document.getElementById('heroGenre').textContent = featured.genre;
+  document.getElementById('heroDesc').textContent = featured.description;
+  document.getElementById('heroSize').textContent = `${formatBytes(featured.htmlCode.length)} • Instant HTML5`;
+  document.getElementById('heroEmoji').textContent = featured.emoji;
+  document.getElementById('heroStatsBadge').textContent = `★ ${avgRating} • ${featured.plays} Plays`;
+
+  const thumbImg = document.getElementById('heroThumbImg');
+  if (featured.thumbnailUrl) {
+    thumbImg.src = featured.thumbnailUrl;
+    thumbImg.classList.remove('hidden');
+  } else {
+    thumbImg.classList.add('hidden');
+  }
+
+  const artBox = document.getElementById('heroArtBox');
+  artBox.className = `w-full md:w-56 h-36 sm:h-44 rounded-2xl bg-gradient-to-br ${featured.gradient} flex flex-col items-center justify-center shadow-2xl border border-white/20 p-4 text-center overflow-hidden relative`;
+
+  document.getElementById('heroPlayBtn').onclick = () => launchGame(featured.id);
+}
+
+function renderCategoryPills() {
+  const categories = ['All', 'Arcade', 'Action', 'Puzzle', 'Sim/Strategy', 'Favorites'];
+  const container = document.getElementById('categoryPills');
+  container.innerHTML = '';
+
+  categories.forEach(cat => {
+    const isActive = activeCategory === cat;
+    const btn = document.createElement('button');
+    btn.className = isActive
+      ? 'px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs shrink-0 shadow-md shadow-indigo-500/30 transition'
+      : 'px-3.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 font-semibold text-xs border border-slate-800 shrink-0 transition';
+    btn.textContent = cat === 'Favorites' ? `❤️ Favorites (${currentUser.favorites.length})` : cat;
+    btn.onclick = () => {
+      activeCategory = cat;
+      renderCategoryPills();
+      renderGameGrid();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function renderRecentStrip() {
+  const sec = document.getElementById('recentSection');
+  const row = document.getElementById('recentGamesRow');
+  const recentGames = currentUser.recentIds
+    .map(id => gamesCatalog.find(g => g.id === id))
+    .filter(Boolean)
+    .slice(0, 4);
+
+  if (recentGames.length === 0) {
+    sec.classList.add('hidden');
+    return;
+  }
+
+  sec.classList.remove('hidden');
+  row.innerHTML = '';
+  recentGames.forEach(g => {
+    const card = document.createElement('div');
+    card.onclick = () => launchGame(g.id);
+    card.className = 'glass-panel rounded-2xl p-3 flex items-center gap-3 cursor-pointer hover:border-indigo-400/50 transition';
+    card.innerHTML = `
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${g.gradient} flex items-center justify-center text-2xl shrink-0">${escapeHtml(g.emoji)}</div>
+      <div class="min-w-0 flex-1">
+        <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(g.title)}</div>
+        <div class="text-[10px] text-slate-400 font-mono-tech">${escapeHtml(g.genre)} • ${g.plays} plays</div>
+      </div>
+      <span class="text-indigo-400 font-bold text-xs">▶</span>
+    `;
+    row.appendChild(card);
+  });
+}
+
+function renderGameGrid() {
+  const query = document.getElementById('searchInput').value.trim().toLowerCase();
+  const sortBy = document.getElementById('sortSelect').value;
+
+  let filtered = gamesCatalog.filter(g => {
+    if (activeCategory === 'Favorites' && !currentUser.favorites.includes(g.id)) return false;
+    if (activeCategory !== 'All' && activeCategory !== 'Favorites' && g.genre !== activeCategory) return false;
+    if (query) {
+      const hay = `${g.title} ${g.genre} ${g.description}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    if (sortBy === 'plays') return b.plays - a.plays;
+    if (sortBy === 'rating') {
+      const ra = a.ratingSum / Math.max(1, a.ratingCount);
+      const rb = b.ratingSum / Math.max(1, b.ratingCount);
+      return rb - ra;
+    }
+    if (sortBy === 'alpha') return a.title.localeCompare(b.title);
+    if (a.featured !== b.featured) return b.featured ? 1 : -1;
+    return b.createdAt - a.createdAt;
+  });
+
+  const grid = document.getElementById('gamesGrid');
+  const empty = document.getElementById('emptyState');
+  document.getElementById('gameCountBadge').textContent = filtered.length;
+  document.getElementById('gridHeading').textContent = activeCategory === 'All' ? 'Arcade Library' : `${activeCategory} Games`;
+
+  grid.innerHTML = '';
+  if (filtered.length === 0) {
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  filtered.forEach(game => {
+    const isFav = currentUser.favorites.includes(game.id);
+    const avgRating = (game.ratingSum / Math.max(1, game.ratingCount)).toFixed(1);
+    const sizeLabel = formatBytes(game.htmlCode.length);
+
+    const card = document.createElement('div');
+    card.onclick = () => launchGame(game.id);
+    card.className = 'game-card rounded-2xl overflow-hidden flex flex-col justify-between cursor-pointer group';
+
+    const thumbHtml = game.thumbnailUrl
+      ? `<img src="${escapeHtml(game.thumbnailUrl)}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-80" onerror="this.remove()" />`
+      : '';
+
+    const creatorToolsHtml = isCreatorUnlocked ? `
+      <button onclick="toggleFeatureGame('${game.id}', event)" title="Feature in Hero" class="p-1.5 rounded-lg ${game.featured ? 'bg-amber-500/30 text-amber-300' : 'bg-slate-800 hover:bg-slate-700 text-slate-400'} text-xs">★</button>
+      <button onclick="editGameById('${game.id}', event)" title="Edit Game" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">✏️</button>
+      <button onclick="requestDeleteGame('${game.id}', event)" title="Delete Game" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/25 text-rose-300 text-xs">🗑️</button>
+    ` : '';
+
+    card.innerHTML = `
+      <div>
+        <div class="relative h-36 bg-gradient-to-br ${game.gradient} p-3.5 flex flex-col justify-between overflow-hidden">
+          ${thumbHtml}
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="text-[10px] font-mono-tech font-bold uppercase px-2 py-0.5 rounded-lg bg-black/45 backdrop-blur-sm text-white">
+              ${escapeHtml(game.genre)}
+            </span>
+            <button
+              onclick="toggleFavorite('${game.id}', event)"
+              title="Bookmark Game"
+              class="w-8 h-8 rounded-xl bg-black/40 hover:bg-black/65 backdrop-blur-sm flex items-center justify-center text-sm transition"
+            >
+              ${isFav ? '❤️' : '🤍'}
+            </button>
+          </div>
+
+          <div class="relative z-10 flex items-center justify-center my-auto">
+            <span class="text-5xl drop-shadow-xl group-hover:scale-110 transition-transform duration-200">${escapeHtml(game.emoji)}</span>
+          </div>
+
+          <div class="relative z-10 flex items-center justify-between text-[10px] font-mono-tech text-white/90">
+            <span class="bg-black/40 px-2 py-0.5 rounded-md">${sizeLabel}</span>
+            ${game.mobileReady ? '<span class="bg-black/40 px-2 py-0.5 rounded-md">📱 Touch</span>' : ''}
+          </div>
+        </div>
+
+        <div class="p-4 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="text-base font-extrabold text-white leading-snug line-clamp-1">${escapeHtml(game.title)}</h3>
+            <span class="font-mono-tech text-xs font-bold text-amber-300 shrink-0">★ ${avgRating}</span>
+          </div>
+          <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">${escapeHtml(game.description)}</p>
+        </div>
+      </div>
+
+      <div class="px-4 pb-4 pt-1 flex items-center justify-between gap-2">
+        <span class="font-mono-tech text-[11px] text-slate-400">${game.plays} plays</span>
+        <div class="flex items-center gap-1.5">
+          ${creatorToolsHtml}
+          <button class="btn-primary px-4 py-2 rounded-xl text-white font-extrabold text-xs flex items-center gap-1">
+            <span>▶</span>
+            <span>PLAY</span>
+          </button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function resetFilters() {
+  activeCategory = 'All';
+  document.getElementById('searchInput').value = '';
+  document.getElementById('sortSelect').value = 'featured';
+  renderCategoryPills();
+  renderGameGrid();
+}
+
+// 7. SANDBOXED IFRAME GAME PLAYER
+async function launchGame(gameId) {
+  const game = gamesCatalog.find(g => g.id === gameId);
+  if (!game) return;
+
+  currentPlayingGame = game;
+  game.plays = (game.plays || 0) + 1;
+  await ArcadeStorage.saveGame(game);
+
+  currentUser.xp += 15;
+  currentUser.recentIds = [game.id, ...currentUser.recentIds.filter(id => id !== game.id)].slice(0, 6);
+  saveUser();
+
+  const avgRating = (game.ratingSum / Math.max(1, game.ratingCount)).toFixed(1);
+  document.getElementById('playerGameTitle').textContent = game.title;
+  document.getElementById('playerGameMeta').textContent = `${game.genre} • +15 XP Earned`;
+  document.getElementById('playerCurrentRating').textContent = avgRating;
+  updatePlayerFavButton();
+
+  const iframe = document.getElementById('gameIframe');
+  iframe.srcdoc = game.htmlCode;
+
+  document.getElementById('playerOverlay').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function exitGamePlayer() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  }
+  document.getElementById('gameIframe').srcdoc = '';
+  document.getElementById('playerOverlay').classList.add('hidden');
+  document.body.style.overflow = '';
+  currentPlayingGame = null;
+  renderLobby();
+}
+
+function restartCurrentGame() {
+  if (!currentPlayingGame) return;
+  const iframe = document.getElementById('gameIframe');
+  iframe.srcdoc = '';
+  setTimeout(() => {
+    if (currentPlayingGame) iframe.srcdoc = currentPlayingGame.htmlCode;
+  }, 40);
+  showToast('Game restarted!', 'sky');
+}
+
+function toggleBrowserFullscreen() {
+  const overlay = document.getElementById('playerOverlay');
+  if (!document.fullscreenElement) {
+    overlay.requestFullscreen().catch(() => {
+      showToast('Fullscreen maximized to viewport.', 'sky');
+    });
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+function toggleFavorite(gameId, event) {
+  if (event) event.stopPropagation();
+  const idx = currentUser.favorites.indexOf(gameId);
+  if (idx >= 0) {
+    currentUser.favorites.splice(idx, 1);
+    showToast('Removed from Favorites', 'sky');
+  } else {
+    currentUser.favorites.push(gameId);
+    showToast('Added to Favorites ❤️', 'emerald');
+  }
+  saveUser();
+  renderCategoryPills();
+  renderGameGrid();
+  updatePlayerFavButton();
+}
+
+function toggleFavoriteCurrentGame() {
+  if (!currentPlayingGame) return;
+  toggleFavorite(currentPlayingGame.id);
+}
+
+function updatePlayerFavButton() {
+  if (!currentPlayingGame) return;
+  const isFav = currentUser.favorites.includes(currentPlayingGame.id);
+  document.getElementById('playerFavBtn').textContent = isFav ? '❤️' : '🤍';
+}
+
+function openRateModal() {
+  if (!currentPlayingGame) return;
+  document.getElementById('rateGameName').textContent = `Rate "${currentPlayingGame.title}" (1 to 5 stars)`;
+  openModal('rateModal');
+}
+
+async function submitGameRating(stars) {
+  if (!currentPlayingGame) return;
+  currentPlayingGame.ratingSum += stars;
+  currentPlayingGame.ratingCount += 1;
+  await ArcadeStorage.saveGame(currentPlayingGame);
+  const avg = (currentPlayingGame.ratingSum / currentPlayingGame.ratingCount).toFixed(1);
+  document.getElementById('playerCurrentRating').textContent = avg;
+  closeModal('rateModal');
+  showToast(`Rated "${currentPlayingGame.title}" ${stars}★`, 'amber');
+}
+
+// 8. UTILITIES & INITIALIZATION
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+function showToast(msg, tone = 'indigo') {
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  const styles = {
+    indigo: 'border-indigo-400/50 text-indigo-200',
+    emerald: 'border-emerald-400/50 text-emerald-200',
+    amber: 'border-amber-400/50 text-amber-200',
+    rose: 'border-rose-400/50 text-rose-200',
+    sky: 'border-sky-400/50 text-sky-200'
+  };
+  el.className = `glass-panel px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold shadow-xl transition-all duration-300 ${styles[tone] || styles.indigo}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-8px)';
+    setTimeout(() => el.remove(), 300);
+  }, 2800);
+}
+
+window.onload = async function () {
+  await initIndexedDB();
+  let existing = await ArcadeStorage.getAllGames();
+
+  if (existing.length === 0) {
+    for (const g of STARTER_GAMES) {
+      await ArcadeStorage.saveGame(g);
+    }
+    existing = await ArcadeStorage.getAllGames();
+  }
+
+  gamesCatalog = existing;
+  updateUIState();
+  renderLobby();
+};
+</script>
+</body>
+</html>
